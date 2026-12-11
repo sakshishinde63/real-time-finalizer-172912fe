@@ -22,7 +22,7 @@ export const Route = createFileRoute("/")({
 
 const COLORS: Record<AttackClass, string> = { normal: "#34d399", DoS: "#f87171", Probe: "#fbbf24", R2L: "#a78bfa", U2R: "#f472b6" };
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
-interface Row { c: Conn; rule: AttackClass; ruleId?: string; ml: AttackClass; conf: number }
+interface Row { c: Conn; rule: AttackClass; ruleId?: string | undefined; ml: AttackClass; conf: number }
 interface Tick { t: string; normal: number; DoS: number; Probe: number; R2L: number; U2R: number }
 
 function Dashboard() {
@@ -60,7 +60,7 @@ function Dashboard() {
       }
       setRows(p => [...batch.reverse(), ...p].slice(0, 60));
       setLive(p => { let r = p.rule, l = p.ml; for (const b of batch) { r = update(r, b.c.label, b.rule); l = update(l, b.c.label, b.ml); } return { rule: r, ml: l }; });
-      setProto(p => { const q = { ...p }; for (const b of batch) q[b.c.protocol]++; return q; });
+      setProto(p => { const q = { ...p }; for (const b of batch) q[b.c.protocol] = (q[b.c.protocol] ?? 0) + 1; return q; });
       setRuleHits(p => { const q = { ...p }; for (const b of batch) if (b.ruleId) q[b.ruleId] = (q[b.ruleId] ?? 0) + 1; return q; });
       setTicks(p => {
         const t = new Date().toLocaleTimeString([], { minute: "2-digit", second: "2-digit" });
@@ -167,7 +167,7 @@ function Dashboard() {
                 return <div key={p}><div className="flex justify-between text-xs mb-1"><span className="uppercase">{p}</span><span>{n} · {pct(n / tot)}</span></div>
                   <div className="h-2 rounded bg-slate-800"><div className="h-2 rounded bg-cyan-400" style={{ width: `${(n / tot) * 100}%` }} /></div></div>;
               })}
-              <p className="text-[11px] text-slate-500 pt-2">Model: {model.W.length}-class softmax, {model.W[0].length} weights/class, {model.epochs} epochs, train acc {pct(model.trainAcc)}</p>
+              <p className="text-[11px] text-slate-500 pt-2">Model: {model.W.length}-class softmax, {model.W[0]?.length ?? 0} weights/class, {model.epochs} epochs, train acc {pct(model.trainAcc)}</p>
             </div>
           </Panel>
         </section>
